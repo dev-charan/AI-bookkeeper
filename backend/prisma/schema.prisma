@@ -1,0 +1,59 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id String @id @default(uuid())
+  email String @unique
+  password String
+  businessName String
+  createAt DateTime @default(now())
+  statements Statement[]
+}
+
+model Statement{
+  id String @id @default(uuid())
+  userId String
+  user User @relation(fields: [userId],references: [id])
+  fileName String
+  month String
+  uploadedAt DateTime @default(now())
+  transaction Transaction[]
+  summary Summary?
+}
+
+model Transaction{
+  id String @id @default(uuid())
+  statementId String
+  statement Statement @relation(fields: [statementId],references: [id])
+  date DateTime
+  description String
+  amount      Float
+  type        String
+  category    String    @default("Uncategorized")
+  confidence  Float     @default(0)
+  flagged     Boolean   @default(false)
+}
+
+model Summary {
+  id            String    @id @default(uuid())
+  statementId   String    @unique
+  statement     Statement @relation(fields: [statementId], references: [id])
+  totalIncome   Float
+  totalExpense  Float
+  netFlow       Float
+  topCategories Json
+  anomalies     Json
+  aiNarrative   String
+  createdAt     DateTime  @default(now())
+}
